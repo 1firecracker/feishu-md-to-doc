@@ -63,7 +63,14 @@ def load_env_file(path):
 
 
 def get_credentials(args):
-    """Get app_id and app_secret from args, env vars, or .env file."""
+    """
+    Get app_id and app_secret. Search order:
+      1. CLI args (--app-id, --app-secret)
+      2. Environment variables (FEISHU_APP_ID / FEISHU_APP_SECRET)
+      3. .env file in current directory
+      4. ~/.config/feishu/.env
+      5. ~/.hermes/.env (for Hermes Agent users)
+    """
     app_id = args.app_id
     app_secret = args.app_secret
 
@@ -72,15 +79,26 @@ def get_credentials(args):
         app_id = app_id or os.environ.get("FEISHU_APP_ID") or os.environ.get("FEISHU_DOC_APP_ID")
         app_secret = app_secret or os.environ.get("FEISHU_APP_SECRET") or os.environ.get("FEISHU_DOC_APP_SECRET")
 
-    if not app_id or not app_secret:
-        # Try ~/.hermes/.env
-        dotenv = load_env_file(os.path.expanduser("~/.hermes/.env"))
+    # Search .env files in priority order
+    dotenv_paths = [
+        os.path.join(os.getcwd(), ".env"),           # project-level
+        os.path.expanduser("~/.config/feishu/.env"), # user-level standard
+        os.path.expanduser("~/.hermes/.env"),        # Hermes Agent users
+    ]
+    for dotenv_path in dotenv_paths:
+        if app_id and app_secret:
+            break
+        dotenv = load_env_file(dotenv_path)
         app_id = app_id or dotenv.get("FEISHU_APP_ID") or dotenv.get("FEISHU_DOC_APP_ID")
         app_secret = app_secret or dotenv.get("FEISHU_APP_SECRET") or dotenv.get("FEISHU_DOC_APP_SECRET")
 
     if not app_id or not app_secret:
-        print("ERROR: Feishu credentials not found. Provide --app-id/--app-secret, "
-              "or set FEISHU_APP_ID/FEISHU_APP_SECRET env vars.", file=sys.stderr)
+        print("ERROR: Feishu credentials not found.\n"
+              "  Options:\n"
+              "    1. Pass --app-id and --app-secret\n"
+              "    2. Set FEISHU_APP_ID and FEISHU_APP_SECRET env vars\n"
+              "    3. Create .env file (in cwd, ~/.config/feishu/, or ~/.hermes/)\n"
+              "       with FEISHU_APP_ID=xxx and FEISHU_APP_SECRET=xxx", file=sys.stderr)
         sys.exit(1)
 
     return app_id, app_secret

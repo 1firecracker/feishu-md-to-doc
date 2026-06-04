@@ -56,11 +56,17 @@ python feishu_md_to_doc.py \
 
 ## Credentials
 
-Three ways to provide credentials (checked in order):
+Credentials are searched in this order (first found wins):
 
-1. **Command-line args**: `--app-id` and `--app-secret`
-2. **Environment variables**: `FEISHU_APP_ID` / `FEISHU_APP_SECRET` (also accepts `FEISHU_DOC_APP_ID` / `FEISHU_DOC_APP_SECRET`)
-3. **Dotenv file**: `~/.hermes/.env` (auto-loaded)
+| Priority | Source | Example |
+|---|---|---|
+| 1 | CLI arguments | `--app-id cli_xxx --app-secret xxx` |
+| 2 | Environment variables | `export FEISHU_APP_ID=cli_xxx` |
+| 3 | `.env` in current directory | `echo "FEISHU_APP_ID=cli_xxx" > .env` |
+| 4 | `~/.config/feishu/.env` | Standard user-level config |
+| 5 | `~/.hermes/.env` | For [Hermes Agent](https://github.com/nousresearch/hermes-agent) users |
+
+Variable names accepted: `FEISHU_APP_ID` / `FEISHU_APP_SECRET` (or `FEISHU_DOC_APP_ID` / `FEISHU_DOC_APP_SECRET`).
 
 ## Supported Markdown
 

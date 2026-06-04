@@ -64,7 +64,6 @@ Credentials are searched in this order (first found wins):
 | 2 | Environment variables | `export FEISHU_APP_ID=cli_xxx` |
 | 3 | `.env` in current directory | `echo "FEISHU_APP_ID=cli_xxx" > .env` |
 | 4 | `~/.config/feishu/.env` | Standard user-level config |
-| 5 | `~/.hermes/.env` | For [Hermes Agent](https://github.com/nousresearch/hermes-agent) users |
 
 Variable names accepted: `FEISHU_APP_ID` / `FEISHU_APP_SECRET` (or `FEISHU_DOC_APP_ID` / `FEISHU_DOC_APP_SECRET`).
 
